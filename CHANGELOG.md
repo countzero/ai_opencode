@@ -127,6 +127,7 @@ _This version runs on OpenCode 2.1 only. Follow README.md → *Install the Whole
 - Add `tui-plugins/agent-refresh/`, which refreshes the agent list after a plugin reload without a restart ([`f774594`](https://github.com/countzero/ai_opencode/commit/f774594))
 - Detect Strata servers in `plugins/llama-limits.js` with their loaded model's context, image input and reasoning variants, and add the `strata@Laptop-Finn` provider ([`eb4f26d`](https://github.com/countzero/ai_opencode/commit/eb4f26d))
 
+[2.6.1]: https://github.com/countzero/ai_opencode/releases/tag/v2.6.1
 [2.6.0]: https://github.com/countzero/ai_opencode/releases/tag/v2.6.0
 [2.5.1]: https://github.com/countzero/ai_opencode/releases/tag/v2.5.1
 [2.5.0]: https://github.com/countzero/ai_opencode/releases/tag/v2.5.0
