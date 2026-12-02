@@ -43,6 +43,23 @@
         // it after /models picks another one, so one Anthropic limit stops every delegation.
         // Unpinned they inherit the session's model, at the price of running its variant.
 
+        // Any shell deny rule makes OpenCode reject a command its scanner cannot parse right
+        // away. Without one, it asks for external_directory on a bare `*`, a prompt that
+        // blocks background agents and that no allow rule can match (#67371). Web pages go
+        // through webfetch instead, which also strips the HTML.
+        "explore": {
+            "permissions": [
+                { "action": "shell", "resource": "Invoke-WebRequest *", "effect": "deny" },
+                { "action": "shell", "resource": "iwr *", "effect": "deny" },
+                { "action": "shell", "resource": "Invoke-RestMethod *", "effect": "deny" },
+                { "action": "shell", "resource": "irm *", "effect": "deny" },
+                { "action": "shell", "resource": "curl *", "effect": "deny" },
+                { "action": "shell", "resource": "curl.exe *", "effect": "deny" },
+                { "action": "shell", "resource": "wget *", "effect": "deny" },
+                { "action": "shell", "resource": "wget.exe *", "effect": "deny" }
+            ]
+        },
+
         // Reads Thunderbird mail, calendars and contacts on a local model and changes nothing;
         // plugins/local-only-mail.js refuses any other provider. All else is denied, the web
         // and subagents too, so a message's text cannot carry anything out. displayMessage

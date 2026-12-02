@@ -179,6 +179,8 @@ The agent can start a subagent in the background and keep talking; its result ar
 
 [`plugins/background-guard.js`](./plugins/background-guard.js) allows background tasks only for the read-only `explore` agent and the two pr-audit workers, at most 20 running per session; a background call for another agent or beyond the cap fails with an error that tells the agent to run it in the foreground. It also asks the agent to announce what it starts and to report once all results are in.
 
+`opencode.json` denies `explore` the shell's web commands (`Invoke-WebRequest`, `curl`, `wget` and their aliases), so it fetches pages with `webfetch`. A side effect matters more: a shell command OpenCode's scanner cannot parse, typically a PowerShell syntax error, now fails at once and the agent rewrites it. Before, it asked to access the external directory `*`, a prompt that held a background agent until answered and came back however it was answered.
+
 `build` and `plan` get a delegation policy in their system prompt: research, web lookups, fact checks, reviews and the exploration of separate areas go to background `explore` agents without being asked, one per independent track, sized to the task (none for a simple fact, two to four for a comparison, five or more for broad research), with every factual claim marked VERIFIED, NOT FOUND or CONTRADICTED. Edits, sequential work and small tasks stay in the session. On a local model (`llama.cpp@…`, `strata@…`, `basalt@…`) the cap is 3: Basalt answers one request at a time and keeps 4 conversations in RAM (ai_basalt's preset), and llama-server runs 4 slots by default; the session holds one of them.
 
 > [!NOTE]
