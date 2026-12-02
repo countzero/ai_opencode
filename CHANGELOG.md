@@ -3,6 +3,16 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.1] - 2026-12-02
+
+### Changed
+
+- Shorten the window-title marker of `tui-plugins/retry-heal/` to the countdown (`[1] OC | ↻ 89s | <title>`) and keep the retry count in the line above the prompt ([`6315a48`](https://github.com/countzero/ai_opencode/commit/6315a48))
+
+### Fixed
+
+- Fail a shell command of an `explore` agent that OpenCode's scanner cannot parse, typically a PowerShell syntax error, at once instead of asking to access the external directory `*`, a prompt that held background agents and that no allow rule matches: `opencode.json` now denies `explore` the shell's web commands, so it fetches pages with `webfetch` ([`7f127a3`](https://github.com/countzero/ai_opencode/commit/7f127a3))
+
 ## [2.6.0] - 2026-11-20
 
 ### Added
