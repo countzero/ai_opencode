@@ -3,6 +3,18 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.2] - 2026-12-27
+
+### Changed
+
+- Run the default model and the `build` and `plan` agents on Claude Opus 5.6 at medium effort in `opencode.json`, instead of Claude Opus 5.5 at high effort ([`0c9c93b`](https://github.com/countzero/ai_opencode/commit/0c9c93b), [`4d9df41`](https://github.com/countzero/ai_opencode/commit/4d9df41))
+
+### Fixed
+
+- Restate open todos with each new prompt in `plugins/todo-state.js`, since a turn of fewer than four steps ended without a reminder ([`4e756e7`](https://github.com/countzero/ai_opencode/commit/4e756e7))
+- Drop a todo list in `plugins/todo-state.js` only after five prompts in a row without an update, instead of two, which lost a live list over two quick questions ([`4e756e7`](https://github.com/countzero/ai_opencode/commit/4e756e7))
+- Withdraw the reminder of `plugins/todo-state.js` on every list update, since one written in the same step kept showing finished items as open ([`4e756e7`](https://github.com/countzero/ai_opencode/commit/4e756e7))
+
 ## [2.6.1] - 2026-12-02
 
 ### Changed
@@ -127,6 +139,7 @@ _This version runs on OpenCode 2.1 only. Follow README.md → *Install the Whole
 - Add `tui-plugins/agent-refresh/`, which refreshes the agent list after a plugin reload without a restart ([`f774594`](https://github.com/countzero/ai_opencode/commit/f774594))
 - Detect Strata servers in `plugins/llama-limits.js` with their loaded model's context, image input and reasoning variants, and add the `strata@Laptop-Finn` provider ([`eb4f26d`](https://github.com/countzero/ai_opencode/commit/eb4f26d))
 
+[2.6.2]: https://github.com/countzero/ai_opencode/releases/tag/v2.6.2
 [2.6.1]: https://github.com/countzero/ai_opencode/releases/tag/v2.6.1
 [2.6.0]: https://github.com/countzero/ai_opencode/releases/tag/v2.6.0
 [2.5.1]: https://github.com/countzero/ai_opencode/releases/tag/v2.5.1
