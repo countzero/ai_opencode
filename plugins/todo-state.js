@@ -10,7 +10,8 @@
 // the history before the next step, so the reminder is sent once and stays put: every request
 // only extends the one before, and each provider's prompt cache reads it back like the rest of
 // the conversation. Anthropic gets it as a native system message, OpenRouter and the local
-// llama.cpp, Strata and Basalt servers as a <system-update> user turn.
+// llama.cpp, Strata and Basalt servers as a <system-update> user turn. Open items are restated
+// with each new prompt too, since a turn shorter than `staleSteps` ends without a reminder.
 //
 // Measured on 2026-11-04 against the alternatives, on Anthropic, OpenRouter's Anthropic route
 // and Basalt:
@@ -29,9 +30,9 @@
 // Each reminder shows in the TUI as a notice, "Instructions updated: api/todo". The entry API
 // is experimental (ctx.session.instructions); without it the plugin keeps only the convention.
 //
-// A list left alone through a whole prompt counts as abandoned: its entry is removed, which
-// OpenCode states as "no longer applies". So is a list with nothing open. Before a compaction
-// the current list is written once more, so it survives the summary.
+// Every todowrite removes the entry, which OpenCode states as "no longer applies": the call holds
+// the newer list. A list left alone for `abandonPrompts` prompts is dropped the same way. Before
+// a compaction the current list is written once more, so it survives the summary.
 //
 // A list never written gets no reminder, and Plan mode skipped it most: in turns of three or
 // more tool steps, build wrote one in 69 of 101 and plan in 23 of 65 (2026-11-02 to 05),
@@ -49,6 +50,10 @@ const tool = 'todowrite';
 
 // Model steps with tool calls but no todowrite before the list is restated.
 const staleSteps = 4;
+
+// Prompts in a row without a todowrite before the list counts as abandoned. Lower values drop a
+// live list over a few quick questions.
+const abandonPrompts = 5;
 
 const entryKey = 'todo';
 
@@ -84,12 +89,16 @@ const storageKey = sessionID => `todos/${sessionID}`;
 const openTodos = todos => (Array.isArray(todos) ? todos : [])
     .filter(todo => typeof todo?.content === 'string' && openStatuses.has(todo.status));
 
+const headings = {
+    compaction: () => 'Your todo list, restated by the todo-state plugin before a compaction',
+    prompt: () => 'Your todo list, still open when the user\'s latest message arrived, restated by the todo-state plugin',
+    stale: state => `Your todo list,${state.prompts > 0 ? ' written before the user\'s latest message and' : ''} restated by the todo-state plugin after ${state.steps} steps without an update`,
+};
+
 // The reminder number keeps every write distinct: OpenCode drops an entry whose value has not
 // changed, so a list restated unchanged after an empty todowrite would otherwise stay silent.
 const render = (state, reason) => [
-    reason === 'compaction'
-        ? `Your todo list, restated by the todo-state plugin before a compaction (reminder ${state.reminders}):`
-        : `Your todo list,${state.prompts > 0 ? ' written before the user\'s latest message and' : ''} restated by the todo-state plugin after ${state.steps} steps without an update (reminder ${state.reminders}):`,
+    `${headings[reason](state)} (reminder ${state.reminders}):`,
     ...state.open.map(todo => `${todo.status}: ${todo.content}`),
     'Update it with todowrite as items finish, unless the user said otherwise.',
 ].join('\n');
@@ -144,10 +153,18 @@ export default {
         };
 
         const restate = async (sessionID, state, reason) => {
+            const { open } = state;
+
             state.reminders += 1;
             await entries.put({ sessionID, key: entryKey, value: render(state, reason) });
             state.entry = true;
             state.seen = new Set();
+
+            // A todowrite of the same step can finish while the entry is being written.
+            if (state.open !== open) {
+                await withdraw(sessionID, state);
+            }
+
             await save(sessionID, state);
         };
 
@@ -219,11 +236,7 @@ export default {
                             state.seen = new Set();
                             state.listed = true;
                             await withdrawAsk(event.sessionID, state);
-
-                            if (state.open.length === 0) {
-                                await withdraw(event.sessionID, state);
-                            }
-
+                            await withdraw(event.sessionID, state);
                             await save(event.sessionID, state);
 
                             return;
@@ -277,14 +290,17 @@ export default {
                         state.prompts += 1;
                         state.seen = new Set();
 
-                        // Nothing deletes a list the model walked away from, so one left alone
-                        // through a whole prompt is dropped rather than restated forever.
-                        if (state.prompts > 1) {
+                        // Nothing deletes a list the model walked away from, so it is dropped
+                        // rather than restated forever.
+                        if (state.prompts >= abandonPrompts) {
                             await withdraw(event.sessionID, state);
                             state.open = [];
+                            await save(event.sessionID, state);
+
+                            return;
                         }
 
-                        await save(event.sessionID, state);
+                        await restate(event.sessionID, state, 'prompt');
                     } catch (error) {
                         warn('track the prompt', error);
                     }
