@@ -29,9 +29,6 @@
         { "action": "external_directory", "resource": "*", "effect": "ask" },
         { "action": "external_directory", "resource": "D:/Arbeit/**", "effect": "allow" },
         { "action": "external_directory", "resource": "E:/**", "effect": "allow" },
-        // Paths inside the project match relative to it, everything else as an absolute
-        // path, so this denies edits to sibling projects but never to the current one.
-        { "action": "edit", "resource": "D:/Arbeit/**", "effect": "deny" },
         // Mail tools exist only in the mail agent, which allows its read-only ones again.
         { "action": "commonpost-mail_*", "resource": "*", "effect": "deny" }
     ],
