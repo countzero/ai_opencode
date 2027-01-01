@@ -3,6 +3,12 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.4] - 2027-01-01
+
+### Fixed
+
+- Fail a shell command that OpenCode's scanner cannot parse, typically one with a typographic quote or dash, at once for every agent instead of only for `explore`: a `shell` deny rule in `opencode.json` that matches no real command replaces the prompt to access the external directory `*` ([`1caed6d`](https://github.com/countzero/ai_opencode/commit/1caed6d))
+
 ## [2.6.3] - 2026-12-31
 
 ### Fixed
@@ -145,6 +151,7 @@ _This version runs on OpenCode 2.1 only. Follow README.md → *Install the Whole
 - Add `tui-plugins/agent-refresh/`, which refreshes the agent list after a plugin reload without a restart ([`f774594`](https://github.com/countzero/ai_opencode/commit/f774594))
 - Detect Strata servers in `plugins/llama-limits.js` with their loaded model's context, image input and reasoning variants, and add the `strata@Laptop-Finn` provider ([`eb4f26d`](https://github.com/countzero/ai_opencode/commit/eb4f26d))
 
+[2.6.4]: https://github.com/countzero/ai_opencode/releases/tag/v2.6.4
 [2.6.3]: https://github.com/countzero/ai_opencode/releases/tag/v2.6.3
 [2.6.2]: https://github.com/countzero/ai_opencode/releases/tag/v2.6.2
 [2.6.1]: https://github.com/countzero/ai_opencode/releases/tag/v2.6.1
